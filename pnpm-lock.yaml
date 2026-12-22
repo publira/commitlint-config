@@ -227,6 +227,9 @@ importers:
       '@publira/commitlint-plugin-agent-attribution':
         specifier: workspace:*
         version: link:../commitlint-plugin-agent-attribution
+      '@publira/commitlint-plugin-agent-disclosure':
+        specifier: workspace:*
+        version: link:../commitlint-plugin-agent-disclosure
       '@publira/commitlint-plugin-assisted-by-format':
         specifier: workspace:*
         version: link:../commitlint-plugin-assisted-by-format
@@ -257,6 +260,31 @@ importers:
         version: 5.1.2(@types/node@22.20.8)(vite@8.4.5(@types/node@22.20.8)(jiti@2.7.0)(yaml@2.9.1))
 
   packages/commitlint-plugin-agent-attribution:
+    dependencies:
+      '@publira/git-trailers':
+        specifier: workspace:*
+        version: link:../git-trailers
+    devDependencies:
+      '@commitlint/parse':
+        specifier: 21.3.0
+        version: 21.3.0
+      '@commitlint/types':
+        specifier: 'catalog:'
+        version: 21.3.0
+      '@types/node':
+        specifier: 'catalog:'
+        version: 22.20.8
+      tsdown:
+        specifier: 'catalog:'
+        version: 0.23.11(typescript@7.1.2)
+      typescript:
+        specifier: 'catalog:'
+        version: 7.1.2
+      vitest:
+        specifier: 'catalog:'
+        version: 5.1.2(@types/node@22.20.8)(vite@8.4.5(@types/node@22.20.8)(jiti@2.7.0)(yaml@2.9.1))
+
+  packages/commitlint-plugin-agent-disclosure:
     dependencies:
       '@publira/git-trailers':
         specifier: workspace:*
