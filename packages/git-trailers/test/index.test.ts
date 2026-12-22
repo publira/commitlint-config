@@ -110,6 +110,32 @@ describe(parseMessage, () => {
     });
   });
 
+  test.each([
+    ["backticks", "```text", "```"],
+    ["tildes", "~~~", "~~~~"],
+    ["CRLF", "```\r", "```\r"],
+  ])("leaves out a code block with %s", (_, open, close) => {
+    const code = [open, "Signed-off-by: A", "Prose", close];
+    expect(parseMessage(lines("a", "", ...code)).trailers).toEqual([]);
+    expect(
+      parseMessage(lines("a", "", ...code, "Signed-off-by: B"))
+    ).toMatchObject({
+      other: [],
+      trailers: [{ key: "Signed-off-by", value: "B" }],
+    });
+  });
+
+  test.each([
+    ["is never closed", "```"],
+    ["is closed by a shorter fence", "````\ncode\n```"],
+    ["is closed by another fence", "```\ncode\n~~~"],
+    ["is inline code", "```code``` and\n```"],
+  ])("keeps the trailers below a code block that %s", (_, code) => {
+    expect(
+      parseMessage(lines("a", "", code, "", "Signed-off-by: A")).trailers
+    ).toHaveLength(1);
+  });
+
   // Older versions of Git return the trailer `https: //example.com`.
   test("does not take a URL for a trailer", () => {
     expect(parseMessage(lines("a", "", "https://example.com"))).toEqual({

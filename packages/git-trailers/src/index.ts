@@ -7,7 +7,7 @@ export interface Trailer {
 export interface ParsedMessage {
   /** The lines between the title and the trailer block, without comments. */
   body: string[];
-  /** The lines of the trailer block that are not trailers. */
+  /** The lines of the trailer block that are neither trailers nor code. */
   other: string[];
   trailers: Trailer[];
 }
@@ -121,6 +121,32 @@ const findBlockStart = (lines: string[], titleEnd: number): number => {
   return lines.length;
 };
 
+const FENCE = /^ {0,3}(?<marks>`{3,}|~{3,})(?<info>.*)/u;
+
+/**
+ * The indexes of the lines in fenced code blocks, with the fences. A fence
+ * that is never closed does not count, so that it cannot hide the trailers.
+ */
+const findFencedLines = (lines: string[]): Set<number> => {
+  const fenced = new Set<number>();
+  let open: { index: number; marks: string } | undefined;
+  for (const [index, line] of lines.entries()) {
+    const { marks = "", info = "" } = FENCE.exec(line)?.groups ?? {};
+    if (open === undefined) {
+      // Backticks in the rest of the line make it inline code.
+      if (marks !== "" && !(marks.startsWith("`") && info.includes("`"))) {
+        open = { index, marks };
+      }
+    } else if (marks.startsWith(open.marks) && isBlank(info)) {
+      for (let inside = open.index; inside <= index; inside += 1) {
+        fenced.add(inside);
+      }
+      open = undefined;
+    }
+  }
+  return fenced;
+};
+
 /** Joins indented lines to the trailer above them. */
 const joinContinuations = (lines: string[]): string[] => {
   const joined: string[] = [];
@@ -142,6 +168,9 @@ const joinContinuations = (lines: string[]): string[] => {
  * `git interpret-trailers --parse --no-divider` prints in a repository without
  * trailer configuration. `--no-divider` fits because a `---` line in a commit
  * message does not start a patch.
+ *
+ * Unlike Git, it leaves out lines in a fenced code block. Git takes them for
+ * trailers if the block is in the last paragraph and has a sign-off in it.
  */
 export const parseMessage = (message: string): ParsedMessage => {
   const allLines = splitLines(cutAtScissors(message));
@@ -160,7 +189,11 @@ export const parseMessage = (message: string): ParsedMessage => {
     other: [],
     trailers: [],
   };
-  for (const line of joinContinuations(lines.slice(blockStart))) {
+  const fenced = findFencedLines(lines);
+  const block = lines
+    .map((line, index) => (fenced.has(index) ? COMMENT : line))
+    .slice(blockStart);
+  for (const line of joinContinuations(block)) {
     const { key, value } = TRAILER.exec(line)?.groups ?? {};
     if (key !== undefined && value !== undefined) {
       parsed.trailers.push({

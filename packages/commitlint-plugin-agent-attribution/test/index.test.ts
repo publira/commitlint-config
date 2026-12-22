@@ -110,6 +110,25 @@ describe("session links", () => {
     ).toEqual(PASSED);
   });
 
+  test.each([
+    "https://example.com/docs/claude.ai/code/session-format",
+    "https://notclaude.ai/code/session_1",
+    "https://docs.claude.ai/code/session_1",
+    "not-claude.ai/code/session_1",
+  ])("do not include %s", async (url) => {
+    expect(await check(`Refs: ${url}`)).toEqual(PASSED);
+    expect(redactSessionLinks(url)).toBe(url);
+  });
+
+  test.each([
+    "claude.ai/code/session_1",
+    "http://www.claude.ai/code/session_1",
+    "<https://claude.ai/code/session_1>",
+  ])("include %s", async (url) => {
+    expect(await check(`Refs: ${url}`)).toEqual(failed(LINKS));
+    expect(redactSessionLinks(url)).not.toContain("session_1");
+  });
+
   test("are removed from a text", () => {
     expect(
       redactSessionLinks(
@@ -175,6 +194,17 @@ describe("quoted examples", () => {
       expect(await check(...body, "", DISCLOSURE)).toEqual(PASSED);
     }
   });
+});
+
+test("accepts code blocks next to or with a sign-off", async () => {
+  const agent = "Signed-off-by: Claude Code <noreply@anthropic.com>";
+  expect(await check("```text", agent, "```")).toEqual(PASSED);
+  expect(
+    await check("```", GENERATED, "```", "Signed-off-by: Jane Doe")
+  ).toEqual(PASSED);
+  expect(await check("```", "", agent)).toEqual(
+    failed('must not name an AI agent in Signed-off-by, found "Claude Code"')
+  );
 });
 
 test("reports every problem", async () => {

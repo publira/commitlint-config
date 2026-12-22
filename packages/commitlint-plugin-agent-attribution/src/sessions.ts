@@ -1,6 +1,9 @@
-/** A link to an agent's session, which only its owner can open. */
+/**
+ * A link to an agent's session, which only its owner can open. Without a
+ * scheme, the host must not be a part of another host or URL.
+ */
 const SESSION_LINK =
-  "(?:https?://)?(?:www\\.)?(?:ampcode\\.com/threads/|app\\.devin\\.ai/sessions/|chatgpt\\.com/codex/(?:cloud/)?tasks/|claude\\.ai/(?:chat|code)/|cursor\\.com/agents[/?])[\\w./?=&%#~+-]+";
+  "(?:https?://|(?<![\\w./@=%-]))(?:www\\.)?(?:ampcode\\.com/threads/|app\\.devin\\.ai/sessions/|chatgpt\\.com/codex/(?:cloud/)?tasks/|claude\\.ai/(?:chat|code)/|cursor\\.com/agents[/?])[\\w./?=&%#~+-]+";
 
 const REDACTED = "[session link removed]";
 

@@ -61,7 +61,7 @@ git commit -m "feat(viewer): add page spread toggle" \
 
 A commit without a disclosure passes, because these rules cannot tell who made it.
 
-The rules read trailers the way Git does, so only the last paragraph of a message counts. Text that the body quotes is not checked. The exact conditions are in the README files of [`publira/assisted-by-format`](https://github.com/publira/commitlint-config/tree/main/packages/commitlint-plugin-assisted-by-format#readme) and [`publira/agent-attribution`](https://github.com/publira/commitlint-config/tree/main/packages/commitlint-plugin-agent-attribution#readme).
+The rules read trailers the way Git does, so only the last paragraph of a message counts. Text that the body quotes and text in a code block are not checked. The exact conditions are in the README files of [`publira/assisted-by-format`](https://github.com/publira/commitlint-config/tree/main/packages/commitlint-plugin-assisted-by-format#readme) and [`publira/agent-attribution`](https://github.com/publira/commitlint-config/tree/main/packages/commitlint-plugin-agent-attribution#readme).
 
 commitlint repeats the whole message when it reports a problem. The preset sets a `formatter` that removes session links from this output. A repository that sets its own `formatter`, or runs commitlint with `--format`, does not get this.
 
