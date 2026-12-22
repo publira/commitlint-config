@@ -11,13 +11,58 @@ The package is not on npm yet. [Issue #1](https://github.com/publira/commitlint-
 
 ## Usage
 
-Install `@commitlint/cli` and this package as development dependencies, then extend the preset in `commitlint.config.mjs`:
+These steps use [pnpm](https://pnpm.io/) and run commitlint from [Lefthook](https://lefthook.dev/) on every commit.
 
-```js
-export default { extends: ["@publira/commitlint-config"] };
-```
+1. Allow Lefthook's install script in `pnpm-workspace.yaml`. The script activates the Git hooks. pnpm 12 fails the installation if the script is not listed.
+
+   ```yaml
+   allowBuilds:
+     lefthook: true
+   ```
+
+2. Add the hook to `lefthook.yml`:
+
+   ```yaml
+   commit-msg:
+     jobs:
+       - name: commitlint
+         run: pnpm exec commitlint --edit {1}
+         env:
+           PUBLIRA_LOCAL_COMMIT: "1"
+   ```
+
+   The variable makes the preset ask coding agents for [a disclosure](#checking-local-commits).
+
+3. Extend the preset in `commitlint.config.mjs`:
+
+   ```js
+   export default { extends: ["@publira/commitlint-config"] };
+   ```
+
+4. Install the packages:
+
+   ```sh
+   pnpm add --save-dev @commitlint/cli @publira/commitlint-config lefthook
+   ```
 
 The preset brings `@commitlint/config-conventional` and the Publira rules with it. Do not install or register them separately.
+
+Other contributors get the hook when they run `pnpm install`. If `git commit` prints nothing from Lefthook, run `pnpm exec lefthook install`. The install script does nothing when `CI` is set.
+
+### Checking pull requests
+
+People can skip a local hook, so check the commits again in CI. This is a GitHub Actions job for pull requests into `main`:
+
+```yaml
+steps:
+  - uses: actions/checkout@v7
+    with:
+      fetch-depth: 0 # The check needs the history since main.
+  - uses: pnpm/setup@v3
+  - run: pnpm exec commitlint --from origin/main
+```
+
+Do not set `PUBLIRA_LOCAL_COMMIT` here. The check reads existing commits and cannot tell who made them, so it accepts a commit without a disclosure.
 
 ## Accepted messages
 
@@ -66,16 +111,7 @@ The rules read trailers the way Git does, so only the last paragraph of a messag
 
 ### Checking local commits
 
-In a `commit-msg` hook, the preset can also catch a missing disclosure. Set `PUBLIRA_LOCAL_COMMIT` to `1` for the commitlint command in the hook, for example with [Lefthook](https://lefthook.dev/):
-
-```yaml
-commit-msg:
-  jobs:
-    - name: commitlint
-      run: pnpm exec commitlint --edit {1}
-      env:
-        PUBLIRA_LOCAL_COMMIT: "1"
-```
+The [`commit-msg` hook](#usage) can also catch a missing disclosure, because it sets `PUBLIRA_LOCAL_COMMIT` to `1` for the commitlint command.
 
 When Claude Code, Codex CLI, Grok Build or the Agents Window (formerly Cursor) runs `git commit`, the message then needs an `Assisted-by` trailer for that agent. A trailer for another agent is not enough. The error shows the `--trailer` argument to add. Commits by people pass without a disclosure.
 
