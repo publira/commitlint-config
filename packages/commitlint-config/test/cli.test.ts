@@ -11,7 +11,7 @@ const bin = path.join(import.meta.dirname, "../node_modules/.bin/commitlint");
 const commitlint = async (message: string, fixture = "extends") => {
   const config = path.join(
     import.meta.dirname,
-    `fixtures/${fixture}.config.mjs`
+    `fixtures/${fixture}.config.js`
   );
   const child = spawn(bin, ["--config", config], {
     stdio: ["pipe", "pipe", "inherit"],
