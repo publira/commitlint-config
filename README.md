@@ -27,7 +27,7 @@ pnpm --dir packages/commitlint-config pack # create the npm tarball
 
 `pnpm fix` formats files and applies the available lint fixes. Pull request CI runs the same install, `pnpm check`, `pnpm typecheck` and `pnpm test`.
 
-The tests also pack every package and install the preset from the tarballs in a temporary project with the lowest supported Node.js and commitlint versions. This needs access to the npm registry and nodejs.org unless pnpm has already cached the downloads.
+The tests also pack every package, install the preset from the tarballs in a temporary Git repository and commit through a Lefthook hook. They do this with the lowest supported and with the latest Node.js and commitlint versions, and take the configuration from the [package README](packages/commitlint-config/README.md#usage). This needs access to the npm registry and nodejs.org unless pnpm has already cached the downloads.
 
 The packages are written in TypeScript. Inside the workspace, commitlint loads `src/index.ts` directly, so a change takes effect without a build. `pnpm pack` builds `dist`, and the published manifest points to it.
 

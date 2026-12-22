@@ -8,3 +8,7 @@ catalog:
   tsdown: 0.23.11
   typescript: 7.1.2
   vitest: 5.1.2
+
+allowBuilds:
+  # The tests only read its version. The script would add hooks to this clone.
+  lefthook: false
