@@ -18,8 +18,12 @@ const packagesDir = path.join(import.meta.dirname, "../..");
 const PUBLISHED_FILE =
   /^package\/(?:LICENSE|README\.md|package\.json|dist\/.+)$/u;
 
-/** The lowest version a `>=x.y.z` or `^x.y.z` range accepts. */
-const lowest = (range: string) => range.replace(/^(?:>=|\^)/u, "");
+/**
+ * The lowest version a `>=x.y.z` or `^x.y.z` range accepts. Renovate appends
+ * new majors as in `^21.0.0 || ^22.0.0`, so the first alternative is the lowest.
+ */
+const lowest = (range: string) =>
+  range.replace(/^(?:>=|\^)/u, "").replace(/ \|\| .+$/u, "");
 
 const run = (cwd: string, command: string, ...args: string[]) =>
   execFileSync(command, args, { cwd, encoding: "utf-8" }).trim();
@@ -54,13 +58,14 @@ test("the packed preset loads on the lowest supported versions", () => {
   }
 
   const node = lowest(preset.engines.node);
+  const commitlint = lowest(preset.peerDependencies["@commitlint/cli"]);
   const write = (file: string, content: string) =>
     writeFileSync(path.join(consumer, file), content);
   write(
     "package.json",
     JSON.stringify({
       dependencies: {
-        "@commitlint/cli": lowest(preset.peerDependencies["@commitlint/cli"]),
+        "@commitlint/cli": commitlint,
         [preset.name]: packages[preset.name],
       },
       devEngines: {
@@ -79,6 +84,9 @@ test("the packed preset loads on the lowest supported versions", () => {
   run(consumer, "pnpm", "install", "--no-frozen-lockfile");
 
   expect(run(consumer, "pnpm", "exec", "node", "--version")).toBe(`v${node}`);
+  expect(run(consumer, "pnpm", "exec", "commitlint", "--version")).toBe(
+    `@commitlint/cli@${commitlint}`
+  );
   const config = JSON.parse(
     run(consumer, "pnpm", "exec", "commitlint", "--print-config", "json")
   );
