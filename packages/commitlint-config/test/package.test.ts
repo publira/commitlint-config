@@ -102,8 +102,13 @@ test("the packed preset loads on the lowest supported versions", () => {
     status: 0,
     stdout: "",
   });
-  const rejected = lint("feature(viewer): 見開き表示を追加");
+  const rejected = lint(
+    "feature(viewer): 見開き表示を追加\n\nAssisted-by: Codex CLI:\nClaude-Session: 0123"
+  );
   expect(rejected.status).toBe(1);
   expect(rejected.stdout).toContain("[type-enum]");
+  expect(rejected.stdout).toContain("[publira/agent-attribution]");
+  expect(rejected.stdout).toContain("[publira/assisted-by-format]");
   expect(rejected.stdout).toContain("[publira/header-cjk]");
+  expect(rejected.stdout).toContain("Claude-Session: [session link removed]");
 }, 120_000);

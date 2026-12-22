@@ -1,0 +1,46 @@
+{
+  "name": "@publira/git-trailers",
+  "version": "0.0.0",
+  "description": "Parser that reads trailers from a commit message the way Git does",
+  "keywords": [
+    "git",
+    "publira",
+    "trailers"
+  ],
+  "homepage": "https://github.com/publira/commitlint-config/tree/main/packages/git-trailers#readme",
+  "bugs": "https://github.com/publira/commitlint-config/issues",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/publira/commitlint-config.git",
+    "directory": "packages/git-trailers"
+  },
+  "files": [
+    "dist"
+  ],
+  "type": "module",
+  "exports": "./src/index.ts",
+  "publishConfig": {
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.mts",
+        "default": "./dist/index.mjs"
+      }
+    }
+  },
+  "scripts": {
+    "build": "tsdown",
+    "prepack": "pnpm build",
+    "test": "vitest run",
+    "typecheck": "tsc"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "tsdown": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  }
+}

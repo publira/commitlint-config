@@ -42,7 +42,30 @@ The rules come from [`@commitlint/config-conventional`](https://github.com/conve
 | --- | --- | --- |
 | `body-max-line-length` | off | A squash merge uses the pull request description, which is not wrapped, as the message. |
 | `footer-max-line-length` | off | Same as above. |
+| `publira/agent-attribution` | error, `never` | `Assisted-by` is the only place where a commit names an AI agent. |
+| `publira/assisted-by-format` | error, `always` | A disclosure has to name the agent and, if known, the exact model. |
 | `publira/header-cjk` | error, `never` | The header has to survive every terminal and log. |
+
+## AI agents
+
+A commit made with the help of an AI agent discloses it in an `Assisted-by` trailer. Let Git write the trailer:
+
+```sh
+git commit -m "feat(viewer): add page spread toggle" \
+  --trailer "Assisted-by: Claude Code:claude-opus-5-6"
+```
+
+- The value is `<agent>:<model-id>`. Write the agent alone if the model is unknown. Each agent has one trailer.
+- An AI agent must not appear in `Co-authored-by` or `Signed-off-by`. People can, including people who share a name with an agent or work for an AI vendor.
+- `Claude-Session` trailers, links to agent sessions and footers such as `Generated with Claude Code` are rejected.
+
+A commit without a disclosure passes, because these rules cannot tell who made it.
+
+The rules read trailers the way Git does, so only the last paragraph of a message counts. Text that the body quotes and text in a code block are not checked. The exact conditions are in the README files of [`publira/assisted-by-format`](https://github.com/publira/commitlint-config/tree/main/packages/commitlint-plugin-assisted-by-format#readme) and [`publira/agent-attribution`](https://github.com/publira/commitlint-config/tree/main/packages/commitlint-plugin-agent-attribution#readme).
+
+commitlint repeats the whole message when it reports a problem. The preset sets a `formatter` that removes session links from this output. A repository that sets its own `formatter`, or runs commitlint with `--format`, does not get this.
+
+If a repository changes `core.commentChar`, the rules do not recognize the comments that Git adds to the message file. They can then miss trailers in the `commit-msg` hook, but still find them in the history.
 
 ## Overriding a rule
 
