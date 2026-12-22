@@ -9,7 +9,7 @@
 
 ## Development
 
-The repository is a pnpm workspace. Install [pnpm](https://pnpm.io/), then run these commands from the repository root. pnpm downloads the Node.js version the repository uses.
+The repository is a pnpm workspace. Install [pnpm](https://pnpm.io/) 11 or later, then run these commands from the repository root. pnpm downloads the pnpm and Node.js versions pinned under `devEngines` in `package.json`.
 
 ```sh
 pnpm install --frozen-lockfile
