@@ -184,14 +184,7 @@ settings:
 importers:
 
   .:
-    dependencies:
-      '@commitlint/cli':
-        specifier: ^21.0.0
-        version: 21.3.0(conventional-commits-parser@7.1.6)
     devDependencies:
-      '@commitlint/load':
-        specifier: 21.3.0
-        version: 21.3.0
       node:
         specifier: runtime:26.15.1
         version: runtime:26.15.1
@@ -204,6 +197,16 @@ importers:
       ultracite:
         specifier: 8.3.2
         version: 8.3.2(oxfmt@0.83.0)(oxlint@1.98.0)
+
+  packages/commitlint-config:
+    dependencies:
+      '@commitlint/cli':
+        specifier: ^21.0.0
+        version: 21.3.0(conventional-commits-parser@7.1.6)
+    devDependencies:
+      '@commitlint/load':
+        specifier: 21.3.0
+        version: 21.3.0
 
 packages:
 

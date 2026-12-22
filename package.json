@@ -1,37 +1,17 @@
 {
-  "name": "@publira/commitlint-config",
-  "version": "0.0.0",
-  "description": "Shareable commitlint configuration for Publira repositories",
-  "keywords": [
-    "commitlint",
-    "commitlint-config",
-    "publira"
-  ],
-  "homepage": "https://github.com/publira/commitlint-config#readme",
-  "bugs": "https://github.com/publira/commitlint-config/issues",
+  "name": "@publira/commitlint-config-monorepo",
+  "private": true,
   "license": "Apache-2.0",
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/publira/commitlint-config.git"
-  },
-  "files": [
-    "src"
-  ],
   "type": "module",
-  "exports": "./src/index.js",
   "scripts": {
     "check": "ultracite check",
     "fix": "ultracite fix",
-    "test": "node --test"
+    "test": "pnpm --recursive run test"
   },
   "devDependencies": {
-    "@commitlint/load": "21.3.0",
     "oxfmt": "0.83.0",
     "oxlint": "1.98.0",
     "ultracite": "8.3.2"
-  },
-  "peerDependencies": {
-    "@commitlint/cli": "^21.0.0"
   },
   "devEngines": {
     "runtime": {
@@ -39,9 +19,6 @@
       "version": "26.15.1",
       "onFail": "download"
     }
-  },
-  "engines": {
-    "node": ">=22.12.0"
   },
   "packageManager": "pnpm@12.30.1"
 }

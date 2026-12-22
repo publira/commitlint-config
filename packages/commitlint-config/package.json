@@ -1,0 +1,35 @@
+{
+  "name": "@publira/commitlint-config",
+  "version": "0.0.0",
+  "description": "Shareable commitlint configuration for Publira repositories",
+  "keywords": [
+    "commitlint",
+    "commitlint-config",
+    "publira"
+  ],
+  "homepage": "https://github.com/publira/commitlint-config/tree/main/packages/commitlint-config#readme",
+  "bugs": "https://github.com/publira/commitlint-config/issues",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/publira/commitlint-config.git",
+    "directory": "packages/commitlint-config"
+  },
+  "files": [
+    "src"
+  ],
+  "type": "module",
+  "exports": "./src/index.js",
+  "scripts": {
+    "test": "node --test"
+  },
+  "devDependencies": {
+    "@commitlint/load": "21.3.0"
+  },
+  "peerDependencies": {
+    "@commitlint/cli": "^21.0.0"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  }
+}
