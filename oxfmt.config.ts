@@ -3,5 +3,9 @@ import ultracite from "ultracite/oxfmt";
 
 export default defineConfig({
   ...ultracite,
-  ignorePatterns: [...(ultracite.ignorePatterns ?? []), "**/CHANGELOG.md"],
+  ignorePatterns: [
+    ...(ultracite.ignorePatterns ?? []),
+    ".agents/skills/**",
+    "**/CHANGELOG.md",
+  ],
 });
