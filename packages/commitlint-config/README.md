@@ -2,8 +2,6 @@
 
 A shareable [commitlint](https://commitlint.js.org/) configuration that gives Publira repositories one set of commit message rules.
 
-The package is not on npm yet. [Issue #1](https://github.com/publira/commitlint-config/issues/1) tracks the work toward the first release.
-
 ## Requirements
 
 - Node.js 22.12.0 or later
