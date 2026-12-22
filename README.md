@@ -51,15 +51,15 @@ A change is breaking if the preset can reject a message that it accepted before,
 
 ### npm permissions
 
-The workflow publishes through [trusted publishing](https://docs.npmjs.com/trusted-publishers), so the repository has no npm token. Each package trusts only `release.yml` in this repository. npm can only set this up for a package that exists, so a maintainer with write access to the `@publira` scope publishes the first version of a new package by hand, from the commit of a release tag:
+The workflow publishes through [trusted publishing](https://docs.npmjs.com/trusted-publishers), so the repository has no npm token. Each package trusts only `release.yml` in this repository.
+
+npm can only set this up for a package that exists. For a new package, a maintainer with write access to the `@publira` scope therefore creates a placeholder first. [Staging](https://docs.npmjs.com/staged-publishing) the package does this, and publishes only an empty version `0.0.0-stage`:
 
 ```sh
-pnpm --recursive publish --access public --no-git-checks
+pnpm --dir packages/<package> stage publish --access public --no-git-checks
 ```
 
-The publish job of that release fails at the new package. Re-run it afterwards to publish the remaining ones.
-
-Then allow the workflow to publish the package. This needs npm 11.15 or later. Run it outside this repository, where `devEngines` rejects npm:
+Reject the staged version with `pnpm stage reject <stage-id>`, because the workflow publishes the real one. Then allow the workflow to publish the package. This needs npm 11.15 or later. Run it outside this repository, where `devEngines` rejects npm:
 
 ```sh
 npm trust github @publira/<package> --repo publira/commitlint-config --file release.yml --allow-publish
