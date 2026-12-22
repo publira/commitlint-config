@@ -1,0 +1,51 @@
+{
+  "name": "@publira/commitlint-plugin-agent-attribution",
+  "version": "0.0.0",
+  "description": "commitlint rule that rejects AI authorship, session links and generated-by footers",
+  "keywords": [
+    "commitlint",
+    "commitlint-plugin",
+    "publira"
+  ],
+  "homepage": "https://github.com/publira/commitlint-config/tree/main/packages/commitlint-plugin-agent-attribution#readme",
+  "bugs": "https://github.com/publira/commitlint-config/issues",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/publira/commitlint-config.git",
+    "directory": "packages/commitlint-plugin-agent-attribution"
+  },
+  "files": [
+    "dist"
+  ],
+  "type": "module",
+  "exports": "./src/index.ts",
+  "publishConfig": {
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.mts",
+        "default": "./dist/index.mjs"
+      }
+    }
+  },
+  "scripts": {
+    "build": "tsdown",
+    "prepack": "pnpm build",
+    "test": "vitest run",
+    "typecheck": "tsc"
+  },
+  "dependencies": {
+    "@publira/git-trailers": "workspace:*"
+  },
+  "devDependencies": {
+    "@commitlint/parse": "21.3.0",
+    "@commitlint/types": "catalog:",
+    "@types/node": "catalog:",
+    "tsdown": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  }
+}

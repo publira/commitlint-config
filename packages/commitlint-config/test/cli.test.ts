@@ -37,6 +37,7 @@ describe.concurrent("accepted messages", () => {
     ["a squash merge", "fix(server): match the name literally (#8005)"],
     ["a Release Please commit", "chore(main): release 1.2.3"],
     ["a conventional revert", "revert: feat(viewer): add page spread toggle"],
+    ["a disclosure", "fix: keep the page\n\nAssisted-by: Codex CLI:gpt-6"],
     ["long body lines", `fix: keep the page\n\n${LONG_LINE}`],
     [
       "long footer lines",
@@ -56,6 +57,11 @@ describe.concurrent("rejected messages", () => {
     ["subject-case", "feat(viewer): Add page spread toggle"],
     ["subject-full-stop", "feat(viewer): add page spread toggle."],
     ["header-max-length", `feat(viewer): ${"a".repeat(87)}`],
+    [
+      "publira/agent-attribution",
+      "feat: add a page\n\nCo-authored-by: Claude <noreply@anthropic.com>",
+    ],
+    ["publira/assisted-by-format", "feat: add a page\n\nAssisted-by: Codex:"],
     ["publira/header-cjk", "feat(viewer): 見開き表示を追加"],
   ])("%s", async (rule, message) => {
     const { output, status } = await commitlint(message);

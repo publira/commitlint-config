@@ -1,19 +1,29 @@
+import { createRequire } from "node:module";
+
 import type { UserConfig } from "@commitlint/types";
+import agentAttribution from "@publira/commitlint-plugin-agent-attribution";
+import assistedByFormat from "@publira/commitlint-plugin-assisted-by-format";
 import headerCjk from "@publira/commitlint-plugin-header-cjk";
 
 /** The shareable preset: Conventional Commits plus the Publira rules. */
 const preset: UserConfig = {
   extends: ["@commitlint/config-conventional"],
+  // commitlint would look up a relative path from the consumer's configuration.
+  formatter: createRequire(import.meta.url).resolve(
+    "@publira/commitlint-config/formatter"
+  ),
   helpUrl:
     "https://github.com/publira/commitlint-config/tree/main/packages/commitlint-config#readme",
   // commitlint would look up a plugin name from its own location, where pnpm's
   // isolated node_modules hides the preset's dependencies. Pass the object.
-  plugins: [headerCjk],
+  plugins: [agentAttribution, assistedByFormat, headerCjk],
   rules: {
     // A squash merge turns the pull request description, which is not wrapped,
     // into the commit message.
     "body-max-line-length": [0],
     "footer-max-line-length": [0],
+    "publira/agent-attribution": [2, "never"],
+    "publira/assisted-by-format": [2, "always"],
     "publira/header-cjk": [2, "never"],
   },
 };
