@@ -37,5 +37,9 @@ jobs:
       - name: Validate / Lint and Format
         run: pnpm check
 
+      - name: Validate / Types
+        run: pnpm typecheck
+
+      # The tests build and pack the packages through `prepack`.
       - name: Validate / Tests
         run: pnpm test

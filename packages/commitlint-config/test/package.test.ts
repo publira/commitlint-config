@@ -1,0 +1,86 @@
+import { execFileSync } from "node:child_process";
+import {
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
+
+import { expect, onTestFinished, test } from "vitest";
+
+import preset from "../package.json" with { type: "json" };
+
+const packagesDir = path.join(import.meta.dirname, "../..");
+
+const PUBLISHED_FILE =
+  /^package\/(?:LICENSE|README\.md|package\.json|dist\/.+)$/u;
+
+/** The lowest version a `>=x.y.z` or `^x.y.z` range accepts. */
+const lowest = (range: string) => range.replace(/^(?:>=|\^)/u, "");
+
+const run = (cwd: string, command: string, ...args: string[]) =>
+  execFileSync(command, args, { cwd, encoding: "utf-8" }).trim();
+
+const packageName = (directory: string): string =>
+  JSON.parse(readFileSync(path.join(directory, "package.json"), "utf-8")).name;
+
+/** Packs every workspace package and maps its name to a `file:` specifier. */
+const packAll = (destination: string): Record<string, string> =>
+  Object.fromEntries(
+    readdirSync(packagesDir).map((directory) => {
+      const cwd = path.join(packagesDir, directory);
+      const tarball = `${directory}.tgz`;
+      run(cwd, "pnpm", "pack", "--out", path.join(destination, tarball));
+      return [packageName(cwd), `file:${tarball}`];
+    })
+  );
+
+test("the packed preset loads on the lowest supported versions", () => {
+  const consumer = mkdtempSync(path.join(tmpdir(), "commitlint-config-"));
+  onTestFinished(() => rmSync(consumer, { force: true, recursive: true }));
+
+  const packages = packAll(consumer);
+  for (const specifier of Object.values(packages)) {
+    const tarball = specifier.replace("file:", "");
+    const files = run(consumer, "tar", "-tzf", tarball).split("\n");
+    expect(files, tarball).toContain("package/LICENSE");
+    expect(
+      files.filter((file) => !PUBLISHED_FILE.test(file)),
+      `unexpected files in ${tarball}`
+    ).toEqual([]);
+  }
+
+  const node = lowest(preset.engines.node);
+  const write = (file: string, content: string) =>
+    writeFileSync(path.join(consumer, file), content);
+  write(
+    "package.json",
+    JSON.stringify({
+      dependencies: {
+        "@commitlint/cli": lowest(preset.peerDependencies["@commitlint/cli"]),
+        [preset.name]: packages[preset.name],
+      },
+      devEngines: {
+        runtime: { name: "node", onFail: "download", version: node },
+      },
+      private: true,
+      type: "module",
+    })
+  );
+  // Take the packages the preset depends on from the tarballs, not from npm.
+  write("pnpm-workspace.yaml", JSON.stringify({ overrides: packages }));
+  write(
+    "commitlint.config.js",
+    `export default { extends: [${JSON.stringify(preset.name)}] };\n`
+  );
+  run(consumer, "pnpm", "install", "--no-frozen-lockfile");
+
+  expect(run(consumer, "pnpm", "exec", "node", "--version")).toBe(`v${node}`);
+  const config = JSON.parse(
+    run(consumer, "pnpm", "exec", "commitlint", "--print-config", "json")
+  );
+  expect(config.extends).toEqual([preset.name]);
+}, 120_000);

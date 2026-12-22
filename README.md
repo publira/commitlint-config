@@ -13,16 +13,18 @@ The repository is a pnpm workspace. Install [pnpm](https://pnpm.io/), then run t
 
 ```sh
 pnpm install --frozen-lockfile
-pnpm check # lint and check formatting
-pnpm test  # run the tests
+pnpm check     # lint and check formatting
+pnpm typecheck # check types
+pnpm test      # run the tests
+pnpm build     # build every package into its dist directory
 pnpm --dir packages/commitlint-config pack # create the npm tarball
 ```
 
-`pnpm fix` formats files and applies the available lint fixes. Pull request CI runs the same install, `pnpm check` and `pnpm test`.
+`pnpm fix` formats files and applies the available lint fixes. Pull request CI runs the same install, `pnpm check`, `pnpm typecheck` and `pnpm test`.
 
 The tests also pack every package and install the preset from the tarballs in a temporary project with the lowest supported Node.js and commitlint versions. This needs access to the npm registry and nodejs.org unless pnpm has already cached the downloads.
 
-The packages are plain JavaScript, so there is no build step.
+The packages are written in TypeScript. Inside the workspace, commitlint loads `src/index.ts` directly, so a change takes effect without a build. `pnpm pack` builds `dist`, and the published manifest points to it.
 
 ## License
 
