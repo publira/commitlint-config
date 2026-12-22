@@ -19,8 +19,14 @@ const LINK_LINE = new RegExp(
   "iu"
 );
 
-const SESSION_TRAILER =
-  /^(?<key>claude-session[ \t]*:[ \t]*)[\w./?=&%#~+:-]+/gimu;
+// A trailer value continues on the indented lines below it.
+const SPACE = "(?:[ \\t]|\\r?\\n[ \\t])+";
+// Control characters are the colors in commitlint's output.
+const WORD = "[^\\s\\p{Cc}]+";
+const SESSION_TRAILER = new RegExp(
+  `^(?<key>claude-session[ \\t]*:)(?:${SPACE})?${WORD}(?:${SPACE}${WORD})*`,
+  "gimu"
+);
 
 /** Whether a line consists of a session link. */
 export const isSessionLine = (line: string): boolean => LINK_LINE.test(line);
@@ -32,5 +38,5 @@ export const isSessionTrailer = (key: string, value: string): boolean =>
 /** Replaces session links, so that a message can be shown in a log. */
 export const redactSessionLinks = (text: string): string =>
   text
-    .replaceAll(SESSION_TRAILER, `$<key>${REDACTED}`)
+    .replaceAll(SESSION_TRAILER, `$<key> ${REDACTED}`)
     .replaceAll(EVERY_LINK, REDACTED);

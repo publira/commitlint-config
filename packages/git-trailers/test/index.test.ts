@@ -101,11 +101,11 @@ describe(parseMessage, () => {
   test("returns the lines that are not trailers without comments", () => {
     expect(
       parseMessage(
-        lines("a", "", "Body", "# Comment", "", "Prose", "Signed-off-by: A")
+        lines("a", "", "Body", "# Comment", "", "  Prose", "Signed-off-by: A")
       )
     ).toEqual({
       body: ["", "Body", ""],
-      other: ["Prose"],
+      other: ["  Prose"],
       trailers: [{ key: "Signed-off-by", value: "A" }],
     });
   });

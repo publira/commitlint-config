@@ -129,6 +129,23 @@ describe("session links", () => {
     expect(redactSessionLinks(url)).not.toContain("session_1");
   });
 
+  test.each([
+    ["on the next line", "Claude-Session:\n  0123"],
+    ["on several lines", "Claude-Session: 01\n  23\n\t45 67"],
+    ["on several CRLF lines", "Claude-Session: 01\r\n  23"],
+    ["in quotes", 'claude-session : "01 23"'],
+  ])("are removed from a trailer with its value %s", (_, trailer) => {
+    const redacted = redactSessionLinks(`${trailer}\n${DISCLOSURE}`);
+    expect(redacted).toMatch(
+      /^claude-session ?: \[session link removed\]\nAssisted-by/iu
+    );
+  });
+
+  test("leave the trailer below an empty one in place", () => {
+    const text = `Claude-Session:\n${DISCLOSURE}`;
+    expect(redactSessionLinks(text)).toBe(text);
+  });
+
   test("are removed from a text", () => {
     expect(
       redactSessionLinks(
@@ -194,6 +211,14 @@ describe("quoted examples", () => {
       expect(await check(...body, "", DISCLOSURE)).toEqual(PASSED);
     }
   });
+
+  test.each([GENERATED, SESSION])(
+    "are accepted in an indented line above a sign-off: %s",
+    async (line) => {
+      const signOff = "Signed-off-by: Jane Doe <jane@example.com>";
+      expect(await check(`    ${line}`, signOff)).toEqual(PASSED);
+    }
+  );
 });
 
 test("accepts code blocks next to or with a sign-off", async () => {

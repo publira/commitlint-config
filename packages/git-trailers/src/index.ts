@@ -37,6 +37,8 @@ const startsWithSpace = (line: string) => /^[ \t\r\n]/u.test(line);
 const isBlank = (line: string) => trim(line) === "";
 const isComment = (line: string) => line.startsWith(COMMENT);
 
+const removeLineEnd = (line: string) => line.replace(/\r?\n$/u, "");
+
 /** Splits text into lines that end with a line feed, even the last one. */
 const splitLines = (text: string): string[] =>
   text
@@ -185,7 +187,7 @@ export const parseMessage = (message: string): ParsedMessage => {
     body: lines
       .slice(titleEnd, blockStart)
       .filter((line) => !isComment(line))
-      .map((line) => line.replace(/\r?\n$/u, "")),
+      .map(removeLineEnd),
     other: [],
     trailers: [],
   };
@@ -201,7 +203,7 @@ export const parseMessage = (message: string): ParsedMessage => {
         value: trim(trim(value).replaceAll(/\n[ \t\r\n]*/gu, " ")),
       });
     } else if (!isComment(line)) {
-      parsed.other.push(trim(line));
+      parsed.other.push(removeLineEnd(line));
     }
   }
   return parsed;
