@@ -183,6 +183,9 @@ settings:
 
 catalogs:
   default:
+    '@commitlint/cli':
+      specifier: 21.3.0
+      version: 21.3.0
     '@commitlint/types':
       specifier: 21.3.0
       version: 21.3.0
@@ -203,6 +206,15 @@ importers:
 
   .:
     devDependencies:
+      '@commitlint/cli':
+        specifier: 'catalog:'
+        version: 21.3.0(conventional-commits-parser@7.1.6)(typescript@7.1.2)
+      '@publira/commitlint-config':
+        specifier: workspace:*
+        version: link:packages/commitlint-config
+      lefthook:
+        specifier: 2.3.3
+        version: 2.3.3
       node:
         specifier: runtime:26.15.1
         version: runtime:26.15.1
@@ -238,7 +250,7 @@ importers:
         version: link:../commitlint-plugin-header-cjk
     devDependencies:
       '@commitlint/cli':
-        specifier: 21.3.0
+        specifier: 'catalog:'
         version: 21.3.0(conventional-commits-parser@7.1.6)(typescript@7.1.2)
       '@commitlint/load':
         specifier: 21.3.0
@@ -249,9 +261,6 @@ importers:
       '@types/node':
         specifier: 'catalog:'
         version: 22.20.8
-      lefthook:
-        specifier: 2.3.3
-        version: 2.3.3
       tsdown:
         specifier: 'catalog:'
         version: 0.23.11(typescript@7.1.2)

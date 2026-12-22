@@ -3,6 +3,7 @@ packages:
 
 # Versions shared by more than one workspace package.
 catalog:
+  "@commitlint/cli": 21.3.0
   "@commitlint/types": 21.3.0
   "@types/node": 22.20.8
   tsdown: 0.23.11
@@ -10,5 +11,5 @@ catalog:
   vitest: 5.1.2
 
 allowBuilds:
-  # The tests only read its version. The script would add hooks to this clone.
-  lefthook: false
+  # Activates the hooks in lefthook.yml.
+  lefthook: true

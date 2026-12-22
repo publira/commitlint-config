@@ -29,6 +29,39 @@ pnpm --dir packages/commitlint-config pack # create the npm tarball
 
 The tests also pack every package, install the preset from the tarballs in a temporary Git repository and commit through a Lefthook hook. They do this with the lowest supported and with the latest Node.js and commitlint versions, and take the configuration from the [package README](packages/commitlint-config/README.md#usage). This needs access to the npm registry and nodejs.org unless pnpm has already cached the downloads.
 
+### Commits
+
+This repository checks its own commits with the preset in `packages/commitlint-config`. `pnpm install` activates a Lefthook `commit-msg` hook, except when `CI` is set. The hook uses the source in your checkout, not a published version, so a change to a rule applies to your next commit. If `git commit` prints nothing from Lefthook, run `pnpm exec lefthook install`.
+
+The [package README](packages/commitlint-config/README.md#accepted-messages) describes the accepted messages. You can also run the check yourself:
+
+```sh
+echo "feat: add a rule" | pnpm exec commitlint # check a message
+pnpm exec commitlint --from origin/main        # check the commits of your branch
+```
+
+If the hook rejects a commit, nothing is committed and your changes stay staged. The output names each rule that failed. Run `git commit` again with a corrected message, or open the rejected one in your editor:
+
+```sh
+git commit --edit --file="$(git rev-parse --git-path COMMIT_EDITMSG)"
+```
+
+A commit that you make yourself needs no AI disclosure. A coding agent has to add an [`Assisted-by` trailer](packages/commitlint-config/README.md#ai-agents) to its commits, and the hook shows the argument to add if it is missing.
+
+### Pull requests
+
+A squash merge turns the title and the description of the pull request into the commit message on `main`, so the title follows the same rules as a commit header. CI does not check commit messages or titles. Check your pull request with the [GitHub CLI](https://cli.github.com/):
+
+```sh
+gh pr view --json title,body --jq '.title + "\n\n" + .body' | pnpm exec commitlint
+```
+
+If a commit in the pull request has an `Assisted-by` trailer, add the `ai-assisted` label when you open it, for example with `gh pr create --label ai-assisted`. This is the author's responsibility, and neither the hook nor CI does it for you.
+
+Coding agents follow [`AGENTS.md`](AGENTS.md) and the shared [`create-pr` skill](.agents/skills/create-pr/SKILL.md).
+
+### Source and builds
+
 The packages are written in TypeScript. Inside the workspace, commitlint loads `src/index.ts` directly, so a change takes effect without a build. `pnpm pack` builds `dist`, and the published manifest points to it.
 
 ## Releases

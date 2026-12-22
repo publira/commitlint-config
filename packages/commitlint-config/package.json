@@ -50,11 +50,10 @@
     "@publira/commitlint-plugin-header-cjk": "workspace:*"
   },
   "devDependencies": {
-    "@commitlint/cli": "21.3.0",
+    "@commitlint/cli": "catalog:",
     "@commitlint/load": "21.3.0",
     "@commitlint/types": "catalog:",
     "@types/node": "catalog:",
-    "lefthook": "2.3.3",
     "tsdown": "catalog:",
     "typescript": "catalog:",
     "vitest": "catalog:"
