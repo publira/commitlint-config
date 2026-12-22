@@ -5,7 +5,8 @@
     {
       // Type-check the packages against their minimum supported Node.js version.
       matchManagers: ["npm"],
-      matchFileNames: ["packages/*/package.json"],
+      // Their version comes from the catalog.
+      matchFileNames: ["packages/*/package.json", "pnpm-workspace.yaml"],
       matchPackageNames: ["@types/node"],
       allowedVersions: "22.x",
     },
