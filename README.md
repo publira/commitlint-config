@@ -37,13 +37,35 @@ The packages are written in TypeScript. Inside the workspace, commitlint loads `
 
 1. Merge pull requests into `main` with a [Conventional Commits](https://www.conventionalcommits.org/) title. The [release workflow](.github/workflows/release.yml) then opens or updates one release pull request, which sets the next version in every package and updates `CHANGELOG.md`.
 2. Approve the workflow runs in the merge box of the release pull request. GitHub holds them because the pull request comes from `GITHUB_TOKEN`, so CI does not start by itself. Each update of the pull request needs a new approval.
-3. Merge the release pull request once CI passes. The workflow then creates the `v<version>` tag and the GitHub release.
+3. Merge the release pull request once CI passes. The workflow then creates the `v<version>` tag and the GitHub release, packs every package, runs the consumer test on these tarballs and publishes the same files to npm. Finally, it adds the supported Node.js and commitlint versions to the release notes.
 
 The commit type decides the version. Below `1.0.0`, a breaking change raises the minor version, and `feat` and `fix` raise the patch version.
 
 Use `test`, `ci` or `chore` for a change that only affects tests, CI or development dependencies. These types do not open a release pull request by themselves and are left out of the changelog.
 
-The workflow does not publish to npm yet. Leave the first release pull request open until [#7](https://github.com/publira/commitlint-config/issues/7) adds that job, since the tag and the GitHub release have to match a version on npm.
+If a job fails after the release was created, use **Re-run failed jobs**. It publishes the tarballs that were already tested and skips the versions that are on npm. **Re-run all jobs** publishes nothing, because Release Please does not create the release again.
+
+### Changes that reject accepted messages
+
+A change is breaking if the preset can reject a message that it accepted before, even if the change fixes a bug. Mark it with `!` and describe in a `BREAKING CHANGE:` footer what consumers have to do. Release Please copies the footer into the release notes, and the [package README](packages/commitlint-config/README.md#upgrading) tells consumers to look for it there.
+
+### npm permissions
+
+The workflow publishes through [trusted publishing](https://docs.npmjs.com/trusted-publishers), so the repository has no npm token. Each package trusts only `release.yml` in this repository. npm can only set this up for a package that exists, so a maintainer with write access to the `@publira` scope publishes the first version of a new package by hand, from the commit of a release tag:
+
+```sh
+pnpm --recursive publish --access public --no-git-checks
+```
+
+The publish job of that release fails at the new package. Re-run it afterwards to publish the remaining ones.
+
+Then allow the workflow to publish the package. This needs npm 11.15 or later. Run it outside this repository, where `devEngines` rejects npm:
+
+```sh
+npm trust github @publira/<package> --repo publira/commitlint-config --file release.yml --allow-publish
+```
+
+The permission expires unless the workflow publishes the package within two days, so add it shortly before merging a release pull request. After that release, select "Require two-factor authentication and disallow tokens" in the package settings on npm.
 
 ## License
 

@@ -158,6 +158,12 @@ The preset keeps commitlint's default ignores. No rule, including the Publira ru
 
 The `revert:` type and Release Please's `chore(main): release 1.2.3` are ordinary headers and are checked. To check every message, set `defaultIgnores: false` in the repository's configuration.
 
+## Upgrading
+
+A release that can reject messages the preset accepted before is a breaking change, even if it fixes a bug. Below `1.0.0` it raises the minor version, such as `0.1.4` to `0.2.0`, and later the major version. A range such as `^0.1.0` does not include it, so the stricter rules only arrive when you change the range.
+
+Before you do, read "BREAKING CHANGES" in the [release notes](https://github.com/publira/commitlint-config/releases). They describe what to change in your messages, or which rule to override to keep the old behavior.
+
 ## License
 
 [Apache License 2.0](https://github.com/publira/commitlint-config/blob/main/LICENSE)

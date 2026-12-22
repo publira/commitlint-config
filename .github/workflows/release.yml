@@ -23,7 +23,124 @@ jobs:
     # Approve the generated release PR's workflows in its merge box to run CI.
     steps:
       - name: Release / Run Release Please
+        id: release
         uses: googleapis/release-please-action@27f1e904f8f8f51ba798e71484ab92895a74d0dc # v5.0.4
         with:
           config-file: release-please-config.json
           manifest-file: .release-please-manifest.json
+    outputs:
+      release-created: ${{ steps.release.outputs.release_created }}
+      sha: ${{ steps.release.outputs.sha }}
+      tag: ${{ steps.release.outputs.tag_name }}
+
+  # Separate from the publish job, so that nothing that runs here can publish.
+  pack:
+    name: Pack and verify packages
+    needs: release
+    if: needs.release.outputs.release-created == 'true'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    env:
+      PUBLIRA_TARBALLS: ${{ github.workspace }}/tarballs
+    steps:
+      - name: Setup / Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.release.outputs.sha }}
+          persist-credentials: false
+
+      - name: Setup / pnpm
+        uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
+        with:
+          require-lockfile: true
+
+      - name: Pack / Create tarballs
+        run: pnpm --filter "./packages/*" pack --out "$PUBLIRA_TARBALLS/%s.tgz"
+
+      # Installs the tarballs from PUBLIRA_TARBALLS instead of packing again.
+      - name: Pack / Verify tarballs in a consumer repository
+        run: pnpm --filter @publira/commitlint-config exec vitest run test/package.test.ts
+
+      - name: Pack / Upload tarballs
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: tarballs
+          path: ${{ env.PUBLIRA_TARBALLS }}
+          if-no-files-found: error
+
+  publish:
+    name: Publish packages to npm
+    needs: [release, pack]
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write # npm trusted publishing
+    steps:
+      - name: Setup / Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.release.outputs.sha }}
+          persist-credentials: false
+
+      - name: Setup / pnpm
+        uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
+        with:
+          install: false
+
+      - name: Setup / Download tarballs
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: tarballs
+          path: ${{ runner.temp }}/tarballs
+
+      # pnpm runs the script in dependency order, so the preset comes last. A
+      # version that an earlier attempt published is skipped, because npm
+      # rejects it.
+      - name: Publish / Publish tarballs
+        env:
+          PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN: "false"
+          TARBALLS: ${{ runner.temp }}/tarballs
+        run: |
+          pnpm --filter "./packages/*" --workspace-concurrency=1 exec sh -euc '
+            name=$(jq -r .name package.json)
+            version=$(jq -r .version package.json)
+            if pnpm view "$name@$version" version >/dev/null 2>&1; then
+              echo "$name@$version is already on npm"
+            else
+              pnpm publish "$TARBALLS/$(echo "${name#@}" | tr / -).tgz" --access public --no-git-checks
+            fi
+          '
+
+  notes:
+    name: Add compatibility to the release notes
+    needs: [release, publish]
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - name: Setup / Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.release.outputs.sha }}
+          persist-credentials: false
+
+      - name: Notes / Update the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.release.outputs.tag }}
+        run: |
+          gh release view "$TAG" --json body --jq .body > "$RUNNER_TEMP/notes.md"
+          if grep -q '^### Compatibility' "$RUNNER_TEMP/notes.md"; then
+            exit 0
+          fi
+          jq -r --arg url "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$TAG/packages/commitlint-config/README.md" '
+            "\n### Compatibility\n",
+            "- Node.js `\(.engines.node)`",
+            "- `@commitlint/cli` `\(.peerDependencies["@commitlint/cli"])`\n",
+            "[How to upgrade](\($url)#upgrading)"
+          ' packages/commitlint-config/package.json >> "$RUNNER_TEMP/notes.md"
+          gh release edit "$TAG" --notes-file "$RUNNER_TEMP/notes.md"

@@ -88,12 +88,18 @@ let tarballs: Record<string, string>;
 
 beforeAll(() => {
   temporary = mkdtempSync(path.join(tmpdir(), "commitlint-config-"));
+  // The release workflow tests the tarballs that it publishes.
+  const packed = process.env.PUBLIRA_TARBALLS;
   tarballs = Object.fromEntries(
     readdirSync(packagesDir).map((directory) => {
       const cwd = path.join(packagesDir, directory);
-      const tarball = path.join(temporary, `${directory}.tgz`);
-      run(cwd, "pnpm", "pack", "--out", tarball);
-      return [packageName(cwd), tarball];
+      const name = packageName(cwd);
+      const file = `${name.replace("@", "").replace("/", "-")}.tgz`;
+      const tarball = path.join(packed ?? temporary, file);
+      if (packed === undefined) {
+        run(cwd, "pnpm", "pack", "--out", tarball);
+      }
+      return [name, tarball];
     })
   );
 }, 120_000);
