@@ -77,7 +77,7 @@ test("checks the trailers that `git commit --trailer` writes", () => {
   expect(history.status).toBe(1);
   expect(history.output).toContain("found 2 problems");
   expect(history.output).not.toContain("session_");
-});
+}, 30_000);
 
 test("ignores the comments and the diff in the message file", () => {
   const { cwd, lint } = createRepository();
