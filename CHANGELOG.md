@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.1](https://github.com/publira/commitlint-config/compare/v0.1.0...v0.1.1) (2026-12-22)
+
+
+### Bug Fixes
+
+* remove the note that the package is not on npm ([#27](https://github.com/publira/commitlint-config/issues/27)) ([357d79d](https://github.com/publira/commitlint-config/commit/357d79d6ae27a00a8d61a9fe4ccbe6d498138baa))
+
 ## 0.1.0 (2026-12-22)
 
 
