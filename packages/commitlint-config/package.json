@@ -45,6 +45,7 @@
     "@commitlint/config-conventional": "^21.3.0",
     "@commitlint/format": "^21.3.0",
     "@publira/commitlint-plugin-agent-attribution": "workspace:*",
+    "@publira/commitlint-plugin-agent-disclosure": "workspace:*",
     "@publira/commitlint-plugin-assisted-by-format": "workspace:*",
     "@publira/commitlint-plugin-header-cjk": "workspace:*"
   },

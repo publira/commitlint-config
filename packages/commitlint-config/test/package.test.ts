@@ -92,10 +92,11 @@ test("the packed preset loads on the lowest supported versions", () => {
   );
   expect(config.extends).toEqual([preset.name]);
 
-  const lint = (input: string) =>
+  const lint = (input: string, env = process.env) =>
     spawnSync("pnpm", ["exec", "commitlint"], {
       cwd: consumer,
       encoding: "utf-8",
+      env,
       input,
     });
   expect(lint("feat(viewer): add page spread toggle")).toMatchObject({
@@ -111,4 +112,12 @@ test("the packed preset loads on the lowest supported versions", () => {
   expect(rejected.stdout).toContain("[publira/assisted-by-format]");
   expect(rejected.stdout).toContain("[publira/header-cjk]");
   expect(rejected.stdout).toContain("Claude-Session: [session link removed]");
+
+  const undisclosed = lint("feat(viewer): add page spread toggle", {
+    ...process.env,
+    CODEX_THREAD_ID: "0123",
+    PUBLIRA_LOCAL_COMMIT: "1",
+  });
+  expect(undisclosed.status).toBe(1);
+  expect(undisclosed.stdout).toContain("[publira/agent-disclosure]");
 }, 120_000);

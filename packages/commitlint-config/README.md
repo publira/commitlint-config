@@ -43,6 +43,7 @@ The rules come from [`@commitlint/config-conventional`](https://github.com/conve
 | `body-max-line-length` | off | A squash merge uses the pull request description, which is not wrapped, as the message. |
 | `footer-max-line-length` | off | Same as above. |
 | `publira/agent-attribution` | error, `never` | `Assisted-by` is the only place where a commit names an AI agent. |
+| `publira/agent-disclosure` | error, `always` | An agent that commits has to disclose itself. Only active in the [`commit-msg` hook](#checking-local-commits). |
 | `publira/assisted-by-format` | error, `always` | A disclosure has to name the agent and, if known, the exact model. |
 | `publira/header-cjk` | error, `never` | The header has to survive every terminal and log. |
 
@@ -59,9 +60,28 @@ git commit -m "feat(viewer): add page spread toggle" \
 - An AI agent must not appear in `Co-authored-by` or `Signed-off-by`. People can, including people who share a name with an agent or work for an AI vendor.
 - `Claude-Session` trailers, links to agent sessions and footers such as `Generated with Claude Code` are rejected.
 
-A commit without a disclosure passes, because these rules cannot tell who made it.
+Outside the hook described below, a commit without a disclosure passes, because the message does not tell who made it.
 
 The rules read trailers the way Git does, so only the last paragraph of a message counts. Text that the body quotes and text in a code block are not checked. The exact conditions are in the README files of [`publira/assisted-by-format`](https://github.com/publira/commitlint-config/tree/main/packages/commitlint-plugin-assisted-by-format#readme) and [`publira/agent-attribution`](https://github.com/publira/commitlint-config/tree/main/packages/commitlint-plugin-agent-attribution#readme).
+
+### Checking local commits
+
+In a `commit-msg` hook, the preset can also catch a missing disclosure. Set `PUBLIRA_LOCAL_COMMIT` to `1` for the commitlint command in the hook, for example with [Lefthook](https://lefthook.dev/):
+
+```yaml
+commit-msg:
+  jobs:
+    - name: commitlint
+      run: pnpm exec commitlint --edit {1}
+      env:
+        PUBLIRA_LOCAL_COMMIT: "1"
+```
+
+When Claude Code, Codex CLI, Grok Build or the Agents Window (formerly Cursor) runs `git commit`, the message then needs an `Assisted-by` trailer for that agent. A trailer for another agent is not enough. The error shows the `--trailer` argument to add. Commits by people pass without a disclosure.
+
+Set the variable only in this hook, not in a shell profile, in CI or for a command that checks a range such as `commitlint --from origin/main`. Those commands read existing commits, and whoever runs them is not the author.
+
+The [README of `publira/agent-disclosure`](https://github.com/publira/commitlint-config/tree/main/packages/commitlint-plugin-agent-disclosure#readme) lists how each agent is recognized, the tested versions and the limits.
 
 commitlint repeats the whole message when it reports a problem. The preset sets a `formatter` that removes session links from this output. A repository that sets its own `formatter`, or runs commitlint with `--format`, does not get this.
 

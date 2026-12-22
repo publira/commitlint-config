@@ -7,6 +7,7 @@
 - `packages/commitlint-config` is the preset that repositories extend.
 - Each custom rule gets its own package, `packages/commitlint-plugin-<rule>`, published as `@publira/commitlint-plugin-<rule>`. The preset lists it as a `workspace:` dependency and registers it, so consumers only install the preset. Rule names start with `publira/`:
   - [`publira/agent-attribution`](packages/commitlint-plugin-agent-attribution/README.md)
+  - [`publira/agent-disclosure`](packages/commitlint-plugin-agent-disclosure/README.md)
   - [`publira/assisted-by-format`](packages/commitlint-plugin-assisted-by-format/README.md)
   - [`publira/header-cjk`](packages/commitlint-plugin-header-cjk/README.md)
 - `packages/git-trailers` is the [trailer parser](packages/git-trailers/README.md) that the rules share.
