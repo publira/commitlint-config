@@ -1,6 +1,6 @@
 {
   "name": "@publira/commitlint-config",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Shareable commitlint configuration for Publira repositories",
   "keywords": [
     "commitlint",

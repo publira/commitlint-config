@@ -1,6 +1,6 @@
 {
   "name": "@publira/commitlint-plugin-agent-attribution",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "commitlint rule that rejects AI authorship, session links and generated-by footers",
   "keywords": [
     "commitlint",
