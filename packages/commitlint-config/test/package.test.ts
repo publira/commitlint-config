@@ -1,4 +1,4 @@
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import {
   mkdtempSync,
   readdirSync,
@@ -91,4 +91,19 @@ test("the packed preset loads on the lowest supported versions", () => {
     run(consumer, "pnpm", "exec", "commitlint", "--print-config", "json")
   );
   expect(config.extends).toEqual([preset.name]);
+
+  const lint = (input: string) =>
+    spawnSync("pnpm", ["exec", "commitlint"], {
+      cwd: consumer,
+      encoding: "utf-8",
+      input,
+    });
+  expect(lint("feat(viewer): add page spread toggle")).toMatchObject({
+    status: 0,
+    stdout: "",
+  });
+  const rejected = lint("feature(viewer): 見開き表示を追加");
+  expect(rejected.status).toBe(1);
+  expect(rejected.stdout).toContain("[type-enum]");
+  expect(rejected.stdout).toContain("[publira/header-cjk]");
 }, 120_000);
