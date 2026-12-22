@@ -1,0 +1,13 @@
+{
+  $schema: "https://docs.renovatebot.com/renovate-schema.json",
+  extends: ["github>publira/.github//renovate.json5"],
+  packageRules: [
+    {
+      // Type-check the packages against their minimum supported Node.js version.
+      matchManagers: ["npm"],
+      matchFileNames: ["packages/*/package.json"],
+      matchPackageNames: ["@types/node"],
+      allowedVersions: "22.x",
+    },
+  ],
+}
