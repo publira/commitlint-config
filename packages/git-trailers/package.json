@@ -1,6 +1,6 @@
 {
   "name": "@publira/git-trailers",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Parser that reads trailers from a commit message the way Git does",
   "keywords": [
     "git",
