@@ -181,6 +181,24 @@ settings:
   autoInstallPeers: true
   excludeLinksFromLockfile: false
 
+catalogs:
+  default:
+    '@commitlint/types':
+      specifier: 21.3.0
+      version: 21.3.0
+    '@types/node':
+      specifier: 22.20.8
+      version: 22.20.8
+    tsdown:
+      specifier: 0.23.11
+      version: 0.23.11
+    typescript:
+      specifier: 7.1.2
+      version: 7.1.2
+    vitest:
+      specifier: 5.1.2
+      version: 5.1.2
+
 importers:
 
   .:
@@ -200,27 +218,54 @@ importers:
 
   packages/commitlint-config:
     dependencies:
-      '@commitlint/cli':
-        specifier: ^21.0.0
-        version: 21.3.0(conventional-commits-parser@7.1.6)(typescript@7.1.2)
+      '@commitlint/config-conventional':
+        specifier: ^21.3.0
+        version: 21.3.0
+      '@publira/commitlint-plugin-header-cjk':
+        specifier: workspace:*
+        version: link:../commitlint-plugin-header-cjk
     devDependencies:
+      '@commitlint/cli':
+        specifier: 21.3.0
+        version: 21.3.0(conventional-commits-parser@7.1.6)(typescript@7.1.2)
       '@commitlint/load':
         specifier: 21.3.0
         version: 21.3.0(typescript@7.1.2)
       '@commitlint/types':
-        specifier: 21.3.0
+        specifier: 'catalog:'
         version: 21.3.0
       '@types/node':
-        specifier: 22.20.8
+        specifier: 'catalog:'
         version: 22.20.8
       tsdown:
-        specifier: 0.23.11
+        specifier: 'catalog:'
         version: 0.23.11(typescript@7.1.2)
       typescript:
-        specifier: 7.1.2
+        specifier: 'catalog:'
         version: 7.1.2
       vitest:
-        specifier: 5.1.2
+        specifier: 'catalog:'
+        version: 5.1.2(@types/node@22.20.8)(vite@8.4.5(@types/node@22.20.8)(jiti@2.7.0)(yaml@2.9.1))
+
+  packages/commitlint-plugin-header-cjk:
+    devDependencies:
+      '@commitlint/parse':
+        specifier: 21.3.0
+        version: 21.3.0
+      '@commitlint/types':
+        specifier: 'catalog:'
+        version: 21.3.0
+      '@types/node':
+        specifier: 'catalog:'
+        version: 22.20.8
+      tsdown:
+        specifier: 'catalog:'
+        version: 0.23.11(typescript@7.1.2)
+      typescript:
+        specifier: 'catalog:'
+        version: 7.1.2
+      vitest:
+        specifier: 'catalog:'
         version: 5.1.2(@types/node@22.20.8)(vite@8.4.5(@types/node@22.20.8)(jiti@2.7.0)(yaml@2.9.1))
 
 packages:

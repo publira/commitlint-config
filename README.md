@@ -1,11 +1,11 @@
 # Publira commitlint config
 
-`@publira/commitlint-config` is a shareable [commitlint](https://commitlint.js.org/) configuration that gives Publira repositories one set of commit message rules. The [package README](packages/commitlint-config/README.md) covers its status and requirements.
+`@publira/commitlint-config` is a shareable [commitlint](https://commitlint.js.org/) configuration that gives Publira repositories one set of commit message rules. The [package README](packages/commitlint-config/README.md) covers how to use it and which messages it accepts.
 
 ## Packages
 
 - `packages/commitlint-config` is the preset that repositories extend.
-- Each custom rule gets its own package, `packages/commitlint-plugin-<rule>`, published as `@publira/commitlint-plugin-<rule>`. The preset lists it as a `workspace:` dependency and registers it, so consumers only install the preset. There are no custom rules yet.
+- Each custom rule gets its own package, `packages/commitlint-plugin-<rule>`, published as `@publira/commitlint-plugin-<rule>`. The preset lists it as a `workspace:` dependency and registers it, so consumers only install the preset. Rule names start with `publira/`. The first one is [`publira/header-cjk`](packages/commitlint-plugin-header-cjk/README.md).
 
 ## Development
 
