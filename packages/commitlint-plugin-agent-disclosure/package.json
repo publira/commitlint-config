@@ -1,6 +1,6 @@
 {
   "name": "@publira/commitlint-plugin-agent-disclosure",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "commitlint rule that requires an Assisted-by trailer when a coding agent commits",
   "keywords": [
     "commitlint",
