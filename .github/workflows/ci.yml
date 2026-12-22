@@ -43,3 +43,18 @@ jobs:
       # The tests build and pack the packages through `prepack`.
       - name: Validate / Tests
         run: pnpm test
+
+  # The one check for the branch ruleset to require, so every other job must be
+  # listed in `needs`. `always()` keeps it from being skipped when one of them
+  # fails, because GitHub counts a skipped check as passed.
+  summary:
+    name: Summary
+    if: ${{ always() }}
+    needs: [validate]
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    steps:
+      - name: Aggregate results
+        env:
+          JOB_RESULTS: ${{ toJSON(needs.*.result) }}
+        run: jq -e 'all(.[]; . == "success")' <<< "$JOB_RESULTS"
