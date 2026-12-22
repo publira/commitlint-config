@@ -1,0 +1,9 @@
+# The rules, including those for AI agents, are in packages/. The workspace
+# links the preset, so the hook checks with the source in this checkout.
+
+commit-msg:
+  jobs:
+    - name: commitlint
+      run: pnpm exec commitlint --edit {1}
+      env:
+        PUBLIRA_LOCAL_COMMIT: "1"

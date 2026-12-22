@@ -133,7 +133,7 @@ const createConsumer = (
       devDependencies: {
         "@commitlint/cli": versions.commitlint,
         [preset.name]: `file:${tarballs[preset.name]}`,
-        lefthook: preset.devDependencies.lefthook,
+        lefthook: workspace.devDependencies.lefthook,
       },
       devEngines: {
         runtime: { name: "node", onFail: "download", version: versions.node },
