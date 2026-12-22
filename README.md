@@ -26,6 +26,20 @@ The tests also pack every package and install the preset from the tarballs in a 
 
 The packages are written in TypeScript. Inside the workspace, commitlint loads `src/index.ts` directly, so a change takes effect without a build. `pnpm pack` builds `dist`, and the published manifest points to it.
 
+## Releases
+
+[Release Please](https://github.com/googleapis/release-please) manages the versions, the changelog, the Git tags and the GitHub releases. All public packages share one version, because a fix in a plugin only reaches consumers when the preset is released too.
+
+1. Merge pull requests into `main` with a [Conventional Commits](https://www.conventionalcommits.org/) title. The [release workflow](.github/workflows/release.yml) then opens or updates one release pull request, which sets the next version in every package and updates `CHANGELOG.md`.
+2. Approve the workflow runs in the merge box of the release pull request. GitHub holds them because the pull request comes from `GITHUB_TOKEN`, so CI does not start by itself. Each update of the pull request needs a new approval.
+3. Merge the release pull request once CI passes. The workflow then creates the `v<version>` tag and the GitHub release.
+
+The commit type decides the version. Below `1.0.0`, a breaking change raises the minor version, and `feat` and `fix` raise the patch version.
+
+Use `test`, `ci` or `chore` for a change that only affects tests, CI or development dependencies. These types do not open a release pull request by themselves and are left out of the changelog.
+
+The workflow does not publish to npm yet. Leave the first release pull request open until [#7](https://github.com/publira/commitlint-config/issues/7) adds that job, since the tag and the GitHub release have to match a version on npm.
+
 ## License
 
 [Apache License 2.0](LICENSE)
