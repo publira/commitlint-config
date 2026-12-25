@@ -1,4 +1,4 @@
-import { createRequire } from "node:module";
+import { fileURLToPath } from "node:url";
 
 import type { UserConfig } from "@commitlint/types";
 import agentAttribution from "@publira/commitlint-plugin-agent-attribution";
@@ -13,8 +13,9 @@ const preset: UserConfig = {
   // Resolve the path only when it is read, because the lookup fails in a bundle
   // that runs without the preset in a reachable node_modules.
   get formatter() {
-    return createRequire(import.meta.url).resolve(
-      "@publira/commitlint-config/formatter"
+    // The commitlint CLI does not accept a file URL.
+    return fileURLToPath(
+      import.meta.resolve("@publira/commitlint-config/formatter")
     );
   },
   helpUrl:
