@@ -54,6 +54,7 @@
     "@commitlint/load": "21.3.0",
     "@commitlint/types": "catalog:",
     "@types/node": "catalog:",
+    "rolldown": "1.5.1",
     "tsdown": "catalog:",
     "typescript": "catalog:",
     "vitest": "catalog:"

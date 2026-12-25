@@ -10,9 +10,13 @@ import headerCjk from "@publira/commitlint-plugin-header-cjk";
 const preset: UserConfig = {
   extends: ["@commitlint/config-conventional"],
   // commitlint would look up a relative path from the consumer's configuration.
-  formatter: createRequire(import.meta.url).resolve(
-    "@publira/commitlint-config/formatter"
-  ),
+  // Resolve the path only when it is read, because the lookup fails in a bundle
+  // that runs without the preset in a reachable node_modules.
+  get formatter() {
+    return createRequire(import.meta.url).resolve(
+      "@publira/commitlint-config/formatter"
+    );
+  },
   helpUrl:
     "https://github.com/publira/commitlint-config/tree/main/packages/commitlint-config#readme",
   // commitlint would look up a plugin name from its own location, where pnpm's

@@ -62,6 +62,10 @@ steps:
 
 Do not set `PUBLIRA_LOCAL_COMMIT` here. The check reads existing commits and cannot tell who made them, so it accepts a commit without a disclosure.
 
+### Bundling the preset
+
+An application can bundle the preset and use its `rules` and `plugins`, for example with `@commitlint/lint`. The `formatter` property is the path of a file in this package and is looked up when it is read. Reading it, which `@commitlint/load` and a copy such as `{ ...preset }` also do, throws an error if the bundle runs where no `node_modules` contains the preset.
+
 ## Accepted messages
 
 The header is the first line of the message. It follows [Conventional Commits](https://www.conventionalcommits.org/) and takes one of these forms:
