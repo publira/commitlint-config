@@ -1,6 +1,6 @@
 {
   "name": "@publira/commitlint-plugin-header-cjk",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "commitlint rule that keeps CJK characters out of commit headers",
   "keywords": [
     "commitlint",
