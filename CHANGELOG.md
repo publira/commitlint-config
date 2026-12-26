@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.2](https://github.com/publira/commitlint-config/compare/v0.1.1...v0.1.2) (2026-12-26)
+
+
+### Bug Fixes
+
+* resolve the formatter path only when it is read ([#39](https://github.com/publira/commitlint-config/issues/39)) ([0ac4f54](https://github.com/publira/commitlint-config/commit/0ac4f542b8de34bd7e77ad9522bd0a87d0f3049f))
+
 ## [0.1.1](https://github.com/publira/commitlint-config/compare/v0.1.0...v0.1.1) (2026-12-22)
 
 

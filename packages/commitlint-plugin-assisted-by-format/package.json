@@ -1,6 +1,6 @@
 {
   "name": "@publira/commitlint-plugin-assisted-by-format",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "commitlint rule that validates Assisted-by trailers",
   "keywords": [
     "commitlint",
